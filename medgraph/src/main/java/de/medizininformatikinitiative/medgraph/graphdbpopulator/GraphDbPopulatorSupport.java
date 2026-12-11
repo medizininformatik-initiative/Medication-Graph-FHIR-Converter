@@ -4,13 +4,13 @@ import de.medizininformatikinitiative.medgraph.common.logging.Level;
 import de.medizininformatikinitiative.medgraph.common.logging.LogManager;
 import de.medizininformatikinitiative.medgraph.common.logging.Logger;
 import de.medizininformatikinitiative.medgraph.graphdbpopulator.loaders.AmiceStoffBezLoader;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -221,9 +221,19 @@ public class GraphDbPopulatorSupport {
 	void removeFilesFromNeo4jImportDir(Path neo4jImportPath) throws IOException {
 		Path mmiTargetDir = neo4jImportPath.resolve(MMI_PHARMINDEX_FILES_SUBPATH);
 
-		for (String filename : REQUIRED_MMI_FILES) {
-			Files.delete(mmiTargetDir.resolve(filename));
-		}
+		Files.walkFileTree(mmiTargetDir, new SimpleFileVisitor<>() {
+			@Override
+			public @NotNull FileVisitResult visitFile(@NotNull Path file, @NotNull BasicFileAttributes attrs)
+			throws IOException {
+				Files.delete(file);
+				return FileVisitResult.CONTINUE;
+			}
+			@Override
+			public @NotNull FileVisitResult postVisitDirectory(@NotNull Path dir, @Nullable IOException exc) throws IOException {
+				Files.delete(dir);
+				return FileVisitResult.CONTINUE;
+			}
+		});
 
 		for (String filename : REQUIRED_RESOURCE_FILES) {
 			Files.delete(neo4jImportPath.resolve(filename));
@@ -241,8 +251,6 @@ public class GraphDbPopulatorSupport {
 			} catch (NoSuchFileException ignored) {
 			}
 		}
-
-		Files.delete(mmiTargetDir);
 	}
 
 	/**
