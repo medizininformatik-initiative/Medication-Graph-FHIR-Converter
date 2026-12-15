@@ -2,9 +2,7 @@ package de.medizininformatikinitiative.medgraph.searchengine.db;
 
 import de.medizininformatikinitiative.medgraph.common.EDQM;
 import de.medizininformatikinitiative.medgraph.searchengine.model.*;
-import de.medizininformatikinitiative.medgraph.searchengine.model.identifiable.DetailedProduct;
-import de.medizininformatikinitiative.medgraph.searchengine.model.identifiable.EdqmConcept;
-import de.medizininformatikinitiative.medgraph.searchengine.model.identifiable.EdqmPharmaceuticalDoseForm;
+import de.medizininformatikinitiative.medgraph.searchengine.model.identifiable.*;
 import org.neo4j.driver.Record;
 import org.neo4j.driver.*;
 
@@ -75,6 +73,22 @@ public class Neo4jCypherDatabase implements Database {
 		return result.stream().map(this::parseToDetailedProduct).collect(Collectors.toSet());
 	}
 
+	@Override
+	public Set<DetailedSubstance> getDetailedSubstanceInfo(Collection<Long> substanceIds) {
+		if (substanceIds.isEmpty()) return Collections.emptySet();
+
+		Result result = session.run(new Query(
+				"MATCH (s:"+SUBSTANCE_LABEL+") WHERE s.mmiId IN $substanceIds\n" +
+						"OPTIONAL MATCH (s)<-[r:"+CODE_REFERENCE_RELATIONSHIP_NAME+"]-(c:"+CODE_LABEL+")\n" +
+						"WHERE r.primary IS NULL OR r.primary\n"+
+						"WITH s, collect(CASE WHEN NOT c IS NULL THEN {labels:labels(c),code:c.code} ELSE NULL END) AS codes\n" +
+						"RETURN s.mmiId AS substanceId, s.name as substanceName, codes",
+				parameters("substanceIds", substanceIds)
+		));
+
+		return result.stream().map(this::parseToDetailedSubstance).collect(Collectors.toSet());
+	}
+
 	private DetailedProduct parseToDetailedProduct(Record record) {
 		long productId = record.get("productId").asLong();
 		String productName = record.get("productName").asString();
@@ -84,6 +98,14 @@ public class Neo4jCypherDatabase implements Database {
 		drugList.sort(drugComparator);
 		return new DetailedProduct(productId, productName, pzns, drugList);
 	}
+
+	private DetailedSubstance parseToDetailedSubstance(Record record) {
+		long substanceId = record.get("substanceId").asLong();
+		String substanceName = record.get("substanceName").asString();
+		List<Code> codes = record.get("codes").asList(this::parseToCode, new ArrayList<>());
+		return new DetailedSubstance(substanceId, substanceName, codes);
+	}
+
 
 	private Drug parseToDrug(Value value) {
 		String doseForm = value.get("mmiDoseForm").asString(null);
@@ -129,6 +151,24 @@ public class Neo4jCypherDatabase implements Database {
 
 		return new ActiveIngredient(name, amount,
 				new HashSet<>(correspondingIngredients.asList(this::parseToActiveIngredient)));
+	}
+
+	private Code parseToCode(Value value) {
+		String code = value.get("code").asString();
+		List<String> labels = new ArrayList<>(value.get("labels").asList(Value::asString));
+		labels.remove("Code");
+
+		String system = null;
+		if (labels.contains("RXCUI")) system = "RXCUI";
+		else if (labels.contains("UNII")) system = "UNII";
+		else if (labels.contains("INN")) system = "INN";
+		else if (labels.contains("ASK")) system = "ASK";
+		else if (labels.contains("CAS")) system = "CAS";
+
+		if (system == null) {
+			system = labels.getFirst();
+		}
+		return new Code(system, code);
 	}
 
 	private static BigDecimal toBigDecimal(String germanValue) {

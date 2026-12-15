@@ -34,6 +34,34 @@ public class TestFactory {
 				"Prednisolon 21-hydrogensuccinat, Natriumsalz");
 		public static final Substance PARACETAMOL = new Substance(8, "Paracetamol");
 		public static final Substance SODIUM = new Substance(9, "Natrium");
+
+		/**
+		 * Declares some of the substances as {@link DetailedSubstance}-instances.
+		 */
+		public static class Detailed {
+			public static final DetailedSubstance ACETYLSALICYLIC_ACID = new DetailedSubstance(
+					1,
+					"Acetylsalicylsäure",
+					List.of(
+							new Code("ASK", "00002"),
+							new Code("CAS", "50-78-2"),
+							new Code("UNII", "R16CO5Y76E")
+					)
+			);
+			public static final DetailedSubstance PREDNISOLONE = new DetailedSubstance(
+					6,
+					"Prednisolon",
+					List.of()
+			);
+			public static final DetailedSubstance PARACETAMOL = new DetailedSubstance(
+					8,
+					"Paracetamol",
+					List.of(
+							new Code("ASK", "01212")
+					)
+			);
+		}
+
 	}
 
 	/**

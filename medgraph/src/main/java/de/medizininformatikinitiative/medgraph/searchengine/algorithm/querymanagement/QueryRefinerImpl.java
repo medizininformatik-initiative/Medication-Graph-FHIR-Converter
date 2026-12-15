@@ -80,8 +80,8 @@ public class QueryRefinerImpl implements QueryRefiner {
 		// Product keywords
 		List<String> productKeywords = new ArrayList<>(extractKeywords(query.product));
 		productKeywords.addAll(extractKeywords(remainingGeneralQueryParts));
-		// TODO Don't just make an OriginalIdentifier and cite RAW_QUERY as source.
-		//  Make clear the general query was reduced part by part.
+		// Possible future improvement: Don't just create a new OriginalIdentifier and cite RAW_QUERY as source.
+		// Make clear the general query was reduced part by part.
 		queryBuilder.withProductNameKeywords(
 				new OriginalIdentifier<>(productKeywords, OriginalIdentifier.Source.RAW_QUERY));
 

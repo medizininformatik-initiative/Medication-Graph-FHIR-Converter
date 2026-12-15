@@ -3,6 +3,7 @@ package de.medizininformatikinitiative.medgraph.searchengine.db;
 import de.medizininformatikinitiative.medgraph.Neo4jTest;
 import de.medizininformatikinitiative.medgraph.TestFactory;
 import de.medizininformatikinitiative.medgraph.searchengine.model.identifiable.DetailedProduct;
+import de.medizininformatikinitiative.medgraph.searchengine.model.identifiable.DetailedSubstance;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,7 +21,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 /**
  * @author Markus Budeus
  */
-public class Neo4jCypherDatabaseGetDetailedProductInfoTest extends Neo4jTest {
+public class Neo4jCypherDatabaseTest extends Neo4jTest {
 
 	private Neo4jCypherDatabase sut;
 
@@ -56,6 +57,23 @@ public class Neo4jCypherDatabaseGetDetailedProductInfoTest extends Neo4jTest {
 				TestFactory.Products.Detailed.DORMICUM_5,
 				TestFactory.Products.Detailed.PREDNISOLUT
 		), resultSet);
+	}
+
+	@Test
+	public void batchGetSubstances() {
+		Set<DetailedSubstance> resultSet = sut.getDetailedSubstanceInfo(Set.of(
+				TestFactory.Substances.PREDNISOLONE.getId(),
+				TestFactory.Substances.PARACETAMOL.getId(),
+				TestFactory.Substances.ACETYLSALICYLIC_ACID.getId()
+		));
+		assertEquals(
+				Set.of(
+						TestFactory.Substances.Detailed.PREDNISOLONE,
+						TestFactory.Substances.Detailed.PARACETAMOL,
+						TestFactory.Substances.Detailed.ACETYLSALICYLIC_ACID
+				),
+				resultSet
+		);
 	}
 
 	static Stream<Arguments> detailedProductSamplesProvider() {

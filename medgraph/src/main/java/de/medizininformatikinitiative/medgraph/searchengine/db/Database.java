@@ -1,6 +1,7 @@
 package de.medizininformatikinitiative.medgraph.searchengine.db;
 
 import de.medizininformatikinitiative.medgraph.searchengine.model.identifiable.DetailedProduct;
+import de.medizininformatikinitiative.medgraph.searchengine.model.identifiable.DetailedSubstance;
 
 import java.util.Collection;
 import java.util.Set;
@@ -24,5 +25,14 @@ public interface Database {
 	 * resolved
 	 */
 	Set<DetailedProduct> getDetailedProductInfo(Collection<Long> productIds);
+
+	/**
+	 * Acquires detailed information about the substances with the given substance id's. Ids which cannot be resolved
+	 * into a substance are discarded.
+	 * @param substanceIds the ids of the substances for which to retrieve detailed information
+	 * @return A set of {@link DetailedSubstance}-instances, each containing information about the substance that was
+	 * found
+	 */
+	Set<DetailedSubstance> getDetailedSubstanceInfo(Collection<Long> substanceIds);
 
 }
